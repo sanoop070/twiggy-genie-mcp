@@ -13,6 +13,8 @@ from . import commerce
 from .mcp_server import current_bearer_token, mcp
 
 Base.metadata.create_all(bind=engine)
+from .seed import seed_db
+seed_db()
 
 mcp_app = mcp.streamable_http_app()
 
