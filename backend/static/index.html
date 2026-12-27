@@ -529,11 +529,27 @@
       const allergens = document.getElementById('allergens').value.split(',').map(s => s.trim()).filter(Boolean);
       const budget = Number(document.getElementById('budget').value) || 500;
 
-      const res = await fetch('/api/eval/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ city, diet, allergens, budget })
-      });
+      document.getElementById('statusText').textContent = 'Connecting...';
+      let res;
+      try {
+        res = await fetch('/api/eval/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ city, diet, allergens, budget })
+        });
+      } catch (err) {
+        document.getElementById('statusText').textContent = 'Offline';
+        addBubble('assistant', `Network error reaching /api/eval/token: ${err.message}`);
+        if (scrollToChat) document.getElementById('agent').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      if (!res.ok) {
+        const errTxt = await res.text();
+        document.getElementById('statusText').textContent = `HTTP ${res.status}`;
+        addBubble('assistant', `Backend returned HTTP ${res.status} on /api/eval/token:\n${errTxt}`);
+        if (scrollToChat) document.getElementById('agent').scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
       const data = await res.json();
       token = data.token;
       history = [];
