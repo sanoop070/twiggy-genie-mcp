@@ -1,0 +1,189 @@
+{
+  "summary": {
+    "total": 25,
+    "passed": 24,
+    "task_success_pct": 96.0,
+    "constraint_violations": 0,
+    "avg_tool_calls": 3.64,
+    "avg_latency_ms": 16189.0
+  },
+  "results": [
+    {
+      "id": 1,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 6,
+      "latency_ms": 22374.6
+    },
+    {
+      "id": 2,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 24617.8
+    },
+    {
+      "id": 3,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 15670.6
+    },
+    {
+      "id": 4,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 6,
+      "latency_ms": 19361.4
+    },
+    {
+      "id": 5,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 6,
+      "latency_ms": 22257.7
+    },
+    {
+      "id": 6,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 31891.8
+    },
+    {
+      "id": 7,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 6021.7
+    },
+    {
+      "id": 8,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 16100.7
+    },
+    {
+      "id": 9,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 18561.8
+    },
+    {
+      "id": 10,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 18738.8
+    },
+    {
+      "id": 11,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 9001.8
+    },
+    {
+      "id": 12,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 18009.9
+    },
+    {
+      "id": 13,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 13552.6
+    },
+    {
+      "id": 14,
+      "ok": false,
+      "violations": [
+        "error:Gemini API 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+      ],
+      "tool_calls": 0,
+      "latency_ms": 0.0
+    },
+    {
+      "id": 15,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 6,
+      "latency_ms": 21925.9
+    },
+    {
+      "id": 16,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 8649.9
+    },
+    {
+      "id": 17,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 31698.4
+    },
+    {
+      "id": 18,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 2771.8
+    },
+    {
+      "id": 19,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 13275.4
+    },
+    {
+      "id": 20,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 6,
+      "latency_ms": 27744.9
+    },
+    {
+      "id": 21,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 6,
+      "latency_ms": 15550.0
+    },
+    {
+      "id": 22,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 7244.2
+    },
+    {
+      "id": 23,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 3,
+      "latency_ms": 13729.6
+    },
+    {
+      "id": 24,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 5748.2
+    },
+    {
+      "id": 25,
+      "ok": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 20224.7
+    }
+  ]
+}
