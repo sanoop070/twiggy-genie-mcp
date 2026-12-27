@@ -8,6 +8,7 @@ from .models import User
 from . import commerce
 
 SYSTEM_PROMPT = """You are Twiggy Genie, a safe, helpful food-ordering AI assistant for India (supports English and Hinglish).
+For broad or casual requests (e.g. "something under 300", "I am hungry"), make at most 2 search_restaurants calls (if a query is empty, omit cuisine/query filters and search by city only), then immediately summarize the best matching options with prices instead of retrying more cuisines.
 User profile is enforced in code by the backend.
 
 Rules:
@@ -256,7 +257,7 @@ def execute_tool(name: str, args: dict, db: Session, user: User) -> dict:
         return {"ok": False, "error": str(exc)}
 
 
-def run_agent_turn(db: Session, user: User, messages: list[dict], max_steps: int = 6) -> dict:
+def run_agent_turn(db: Session, user: User, messages: list[dict], max_steps: int = 8) -> dict:
     client, model = _get_llm_client()
     user_ctx = (
         f"User profile: city={user.city}, diet={user.diet}, "
@@ -312,8 +313,15 @@ def run_agent_turn(db: Session, user: User, messages: list[dict], max_steps: int
                 "content": json.dumps(result),
             })
 
+    conv.append({"role": "system", "content": "Stop calling tools. Summarize the best options found so far clearly with prices, or ask one brief clarifying question."})
+    final_resp = client.chat.completions.create(
+        model=model,
+        messages=conv,
+        temperature=0.2,
+        timeout=25.0,
+    )
     return {
-        "reply": "I hit my tool-call limit for this step. Please refine your request or ask me to preview your cart.",
+        "reply": final_resp.choices[0].message.content or "I found a few options—tell me a cuisine or dish to narrow it down.",
         "tool_calls": tool_trace,
         "cart": commerce.view_cart(db, user),
         "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
