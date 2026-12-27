@@ -3,30 +3,30 @@
 
 [[redirects]]
   from = "/api/*"
-  to = "https://YOUR_EXACT_RENDER_URL.onrender.com/api/:splat"
+  to = "https://twiggy-genie-mcp.onrender.com/api/:splat"
   status = 200
   force = true
 
 [[redirects]]
   from = "/mcp"
-  to = "https://YOUR_EXACT_RENDER_URL.onrender.com/mcp"
+  to = "https://twiggy-genie-mcp.onrender.com/mcp"
   status = 200
   force = true
 
 [[redirects]]
   from = "/mcp/*"
-  to = "https://YOUR_EXACT_RENDER_URL.onrender.com/mcp/:splat"
+  to = "https://twiggy-genie-mcp.onrender.com/mcp/:splat"
   status = 200
   force = true
 
 [[redirects]]
   from = "/health"
-  to = "https://YOUR_EXACT_RENDER_URL.onrender.com/health"
+  to = "https://twiggy-genie-mcp.onrender.com/health"
   status = 200
   force = true
 
 [[redirects]]
   from = "/docs"
-  to = "https://YOUR_EXACT_RENDER_URL.onrender.com/docs"
+  to = "https://twiggy-genie-mcp.onrender.com/docs"
   status = 200
   force = true
