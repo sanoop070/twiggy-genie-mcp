@@ -1,3 +1,5 @@
+from pathlib import Path
+from fastapi.responses import FileResponse
 from typing import Optional
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -247,3 +249,8 @@ async def api_chat(body: ChatRequest, user: User = Depends(get_current_user), db
             media_type="text/event-stream",
         )
     return run_agent_turn(db, user, body.messages)
+
+
+@app.get("/")
+def serve_ui():
+    return FileResponse(Path(__file__).resolve().parent.parent / "static" / "index.html")

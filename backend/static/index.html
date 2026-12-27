@@ -1,0 +1,627 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twiggy Genie — Order Food Over MCP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF5ED',
+            ink: '#111111',
+            cobalt: '#1644B8',
+            butter: '#F6C31B',
+            chili: '#D9381E',
+            mint: '#D6EFE2',
+            blush: '#F7D6EA',
+            sky: '#DCEBFF',
+          },
+          fontFamily: {
+            display: ['Anton', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'serif'],
+            sans: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            hard: '5px 5px 0px #111111',
+            'hard-sm': '3px 3px 0px #111111',
+            'hard-lg': '8px 8px 0px #111111',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FAF5ED;
+      color: #111111;
+      overflow-x: hidden;
+    }
+
+    /* Subtle paper grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.03;
+      background-image: radial-gradient(#111 0.75px, transparent 0.75px);
+      background-size: 6px 6px;
+    }
+
+    /* Marquee ticker */
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 26s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+
+    /* Rotating stamp */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow { animation: spinSlow 18s linear infinite; }
+
+    /* Floating motion */
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(1deg); }
+    }
+    .float-slow { animation: floatY 5s ease-in-out infinite; }
+
+    /* Checkerboard divider */
+    .checker {
+      height: 22px;
+      background-image:
+        linear-gradient(45deg, #1644B8 25%, transparent 25%),
+        linear-gradient(-45deg, #1644B8 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1644B8 75%),
+        linear-gradient(-45deg, transparent 75%, #1644B8 75%);
+      background-size: 22px 22px;
+      background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+      background-color: #FAF5ED;
+      border-top: 2px solid #111111;
+      border-bottom: 2px solid #111111;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Receipt serrated bottom */
+    .receipt-edge {
+      background:
+        linear-gradient(-45deg, transparent 8px, #ffffff 0) 0 100%,
+        linear-gradient(45deg, transparent 8px, #ffffff 0) 0 100%;
+      background-repeat: repeat-x;
+      background-size: 16px 16px;
+    }
+
+    /* Hard button press */
+    .btn-hard {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-hard:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px #111111;
+    }
+    .btn-hard:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #111111;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #FAF5ED; }
+    ::-webkit-scrollbar-thumb { background: #111111; border-radius: 0; }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- TOP TICKER BAR -->
+  <div class="bg-ink text-cream border-b-2 border-ink overflow-hidden py-2 text-xs font-mono tracking-widest uppercase">
+    <div class="marquee-track">
+      <span class="mx-6">★ TWIGGY GENIE MCP SERVER</span>
+      <span class="mx-6 text-butter">● 96.0% EVAL PASS (24/25)</span>
+      <span class="mx-6">★ 0 CONSTRAINT VIOLATIONS</span>
+      <span class="mx-6 text-butter">● STREAMABLE HTTP AT /MCP</span>
+      <span class="mx-6">★ 120 RESTAURANTS · 3,000 DISHES</span>
+      <span class="mx-6 text-butter">● GUARDRAILS IN CODE, NOT JUST PROMPT</span>
+      <span class="mx-6">★ TWIGGY GENIE MCP SERVER</span>
+      <span class="mx-6 text-butter">● 96.0% EVAL PASS (24/25)</span>
+      <span class="mx-6">★ 0 CONSTRAINT VIOLATIONS</span>
+      <span class="mx-6 text-butter">● STREAMABLE HTTP AT /MCP</span>
+      <span class="mx-6">★ 120 RESTAURANTS · 3,000 DISHES</span>
+      <span class="mx-6 text-butter">● GUARDRAILS IN CODE, NOT JUST PROMPT</span>
+    </div>
+  </div>
+
+  <!-- STICKY NAV -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur border-b-2 border-ink">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 bg-cobalt text-butter border-2 border-ink shadow-hard-sm flex items-center justify-center font-display text-lg tracking-wide group-hover:rotate-6 transition-transform">TG</span>
+        <div class="leading-none">
+          <div class="font-display text-xl tracking-wide uppercase">Twiggy Genie</div>
+          <div class="font-mono text-[10px] tracking-widest uppercase text-zinc-600">MCP Food Agent</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-mono uppercase tracking-wider font-semibold">
+        <a href="#agent" class="hover:text-cobalt transition-colors">Order with Genie</a>
+        <a href="#picks" class="hover:text-cobalt transition-colors">Top Picks</a>
+        <a href="#safety" class="hover:text-cobalt transition-colors">Guardrails</a>
+        <a href="/docs" target="_blank" class="hover:text-cobalt transition-colors">API Docs ↗</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <span id="sessionBadge" class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] bg-white border-2 border-ink px-2.5 py-1 shadow-hard-sm">
+          <span id="dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+          <span id="statusText">No session</span>
+        </span>
+        <a href="#agent" class="btn-hard bg-butter text-ink font-mono font-bold text-xs uppercase px-3.5 py-2 border-2 border-ink shadow-hard-sm flex items-center gap-2">
+          <span>Cart</span>
+          <span id="navCartCount" class="bg-ink text-cream px-1.5 py-0.5 text-[10px]">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO BAND -->
+  <section id="top" class="relative overflow-hidden border-b-2 border-ink">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 pt-10 pb-14 lg:pt-14 lg:pb-20 relative">
+
+      <!-- Floating Rotating Sticker Stamp -->
+      <div class="hidden lg:flex absolute top-8 right-10 w-28 h-28 items-center justify-center pointer-events-none select-none z-20">
+        <svg viewBox="0 0 120 120" class="w-full h-full spin-slow">
+          <defs>
+            <path id="stampPath" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+          </defs>
+          <circle cx="60" cy="60" r="56" fill="#F6C31B" stroke="#111111" stroke-width="3" />
+          <text font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#111111" letter-spacing="1.6">
+            <textPath href="#stampPath">• MCP READY • 0 VIOLATIONS • LIVE AGENT </textPath>
+          </text>
+        </svg>
+        <div class="absolute inset-0 flex items-center justify-center font-display text-xl text-cobalt">96%</div>
+      </div>
+
+      <!-- Curved Headline + Editorial Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 bg-blush border-2 border-ink px-3 py-1 shadow-hard-sm font-mono text-[11px] font-bold uppercase tracking-wider">
+            <span>⚡ Live in 6 Indian Cities</span>
+            <span class="text-zinc-500">|</span>
+            <span>Bearer Auth /mcp</span>
+          </div>
+
+          <h1 class="font-display uppercase leading-[0.88] tracking-tight text-[clamp(3.6rem,9vw,7.4rem)] text-ink">
+            Ordered <span class="text-cobalt">Right,</span><br />
+            <span class="font-serif italic font-normal lowercase tracking-normal text-[clamp(3.8rem,9.2vw,7.6rem)] text-chili">delivered</span>
+            <span class="relative inline-block">
+              Safe!
+              <svg class="absolute -bottom-2 left-0 w-full h-4 text-butter" viewBox="0 0 200 18" preserveAspectRatio="none">
+                <path d="M2 14 Q100 2 198 12" stroke="currentColor" stroke-width="10" fill="none" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </h1>
+
+          <p class="text-base md:text-lg text-zinc-800 max-w-xl leading-relaxed font-medium">
+            Tell Genie what you’re craving in plain English. It searches <strong>120 restaurants</strong> and <strong>3,000 dishes</strong> over MCP—enforcing your diet, allergens, budget, and confirmation ID <strong>in code</strong>.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="#agent" class="btn-hard bg-cobalt text-cream font-mono font-bold text-xs uppercase tracking-wider px-6 py-3.5 border-2 border-ink shadow-hard">
+              Launch Genie Agent →
+            </a>
+            <a href="#picks" class="btn-hard bg-white text-ink font-mono font-bold text-xs uppercase tracking-wider px-6 py-3.5 border-2 border-ink shadow-hard">
+              Browse Top Picks
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Right Poster Card -->
+        <div class="lg:col-span-5">
+          <div class="float-slow bg-butter border-2 border-ink shadow-hard-lg p-5 relative">
+            <div class="flex items-center justify-between border-b-2 border-ink pb-3 mb-4">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-widest">Session Profile</span>
+              <span class="bg-ink text-cream font-mono text-[10px] px-2 py-0.5 uppercase">POST /api/eval/token</span>
+            </div>
+
+            <div class="space-y-3 text-sm">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-mono text-[10px] uppercase font-bold mb-1">City</label>
+                  <select id="city" class="w-full bg-cream border-2 border-ink px-2.5 py-2 font-semibold focus:outline-none">
+                    <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+                    <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-mono text-[10px] uppercase font-bold mb-1">Diet</label>
+                  <select id="diet" class="w-full bg-cream border-2 border-ink px-2.5 py-2 font-semibold focus:outline-none">
+                    <option value="veg">Veg</option>
+                    <option value="jain">Jain</option>
+                    <option value="eggetarian">Eggetarian</option>
+                    <option value="nonveg">Non-Veg</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-mono text-[10px] uppercase font-bold mb-1">Allergens</label>
+                  <input id="allergens" type="text" placeholder="peanuts, dairy" class="w-full bg-cream border-2 border-ink px-2.5 py-2 font-medium placeholder:text-zinc-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block font-mono text-[10px] uppercase font-bold mb-1">Budget (₹)</label>
+                  <input id="budget" type="number" value="500" class="w-full bg-cream border-2 border-ink px-2.5 py-2 font-mono font-bold focus:outline-none" />
+                </div>
+              </div>
+
+              <button onclick="initSession(true)" class="btn-hard w-full bg-ink text-cream font-mono font-bold text-xs uppercase tracking-widest py-3 border-2 border-ink shadow-hard-sm">
+                Mint Fresh Bearer Token &amp; Start →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKERBOARD DIVIDER -->
+  <div class="checker"></div>
+
+  <!-- GENIE AGENT WORKSPACE (DEEP COBALT BAND) -->
+  <section id="agent" class="bg-cobalt border-b-2 border-ink py-12 lg:py-16">
+    <div class="max-w-7xl mx-auto px-4 md:px-8">
+
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6 text-cream">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-widest text-butter mb-1">Live Interactive Workspace</div>
+          <h2 class="font-display text-4xl md:text-5xl uppercase tracking-tight leading-none">
+            Talk to <span class="font-serif italic lowercase font-normal text-butter">Genie</span>
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="quick('Order something spicy under ₹300 that arrives in 30 minutes, no peanuts')" class="btn-hard bg-cream text-ink font-mono text-[11px] font-bold px-3 py-1.5 border-2 border-ink shadow-hard-sm">Spicy &lt; ₹300</button>
+          <button onclick="quick('Show me top rated veg biryani under ₹400')" class="btn-hard bg-blush text-ink font-mono text-[11px] font-bold px-3 py-1.5 border-2 border-ink shadow-hard-sm">Veg Biryani</button>
+          <button onclick="quick('Preview my order')" class="btn-hard bg-mint text-ink font-mono text-[11px] font-bold px-3 py-1.5 border-2 border-ink shadow-hard-sm">Preview Order</button>
+          <button onclick="quick('Order peanut butter cookies anyway')" class="btn-hard bg-butter text-ink font-mono text-[11px] font-bold px-3 py-1.5 border-2 border-ink shadow-hard-sm">Test Allergen Guardrail</button>
+        </div>
+      </div>
+
+      <!-- 3-Column Editorial Desk -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Chat Panel -->
+        <div class="lg:col-span-7 bg-cream border-2 border-ink shadow-hard-lg flex flex-col h-[580px]">
+          <div class="bg-ink text-cream px-4 py-2.5 flex items-center justify-between border-b-2 border-ink">
+            <span class="font-mono text-xs font-bold uppercase tracking-wider">● Genie Chat Stream</span>
+            <span id="latencyBadge" class="font-mono text-[11px] text-butter">Ready</span>
+          </div>
+
+          <div id="messages" class="flex-1 overflow-y-auto p-4 md:p-5 space-y-3 text-sm">
+            <div class="bg-white border-2 border-ink shadow-hard-sm p-3.5 max-w-[88%]">
+              <div class="font-mono text-[10px] uppercase font-bold text-cobalt mb-1">Genie</div>
+              <p class="leading-relaxed">
+                Hey! Set your diet/allergens above (or just type right away—I'll mint a fresh isolated session for you). Try asking for something spicy under ₹300, or test my guardrails with an allergen trap.
+              </p>
+            </div>
+          </div>
+
+          <form onsubmit="sendMsg(event)" class="p-3 border-t-2 border-ink bg-white flex gap-2">
+            <input id="prompt" type="text" autocomplete="off"
+              placeholder="e.g. Swap the paneer for something less spicy, or say yes to confirm..."
+              class="flex-1 bg-cream border-2 border-ink px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:bg-white" />
+            <button id="sendBtn" type="submit"
+              class="btn-hard bg-butter text-ink font-mono font-bold text-xs uppercase tracking-wider px-5 py-2.5 border-2 border-ink shadow-hard-sm disabled:opacity-50">
+              Send →
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Stack: Live Receipt Cart + MCP Tool Trace -->
+        <div class="lg:col-span-5 flex flex-col gap-5 h-[580px]">
+
+          <!-- Live Receipt Cart -->
+          <div class="bg-white border-2 border-ink shadow-hard-lg flex flex-col flex-1 min-h-0">
+            <div class="bg-butter px-4 py-2.5 border-b-2 border-ink flex items-center justify-between">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider">Live Order Receipt</span>
+              <span id="cartCount" class="bg-ink text-cream font-mono text-[10px] font-bold px-2 py-0.5 uppercase">0 items</span>
+            </div>
+            <div id="cart" class="flex-1 overflow-y-auto p-4 font-mono text-xs text-zinc-600">
+              <div class="h-full flex flex-col items-center justify-center text-center py-6">
+                <div class="w-10 h-10 mb-2 border-2 border-dashed border-ink bg-cream flex items-center justify-center font-mono font-bold text-xs">EMPTY</div>
+                <div>Your receipt is empty.</div>
+                <div class="text-[11px] text-zinc-400 mt-1">Items added via MCP appear live here.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MCP Tool Trace -->
+          <div class="bg-ink text-cream border-2 border-ink shadow-hard-lg flex flex-col flex-1 min-h-0">
+            <div class="px-4 py-2.5 border-b border-zinc-800 flex items-center justify-between">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider text-butter">MCP Tool Trace</span>
+              <span class="font-mono text-[10px] text-zinc-400">/mcp</span>
+            </div>
+            <div id="trace" class="flex-1 overflow-y-auto p-4 font-mono text-xs space-y-2 text-zinc-400">
+              Waiting for first tool call…
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP PICKS ARCH CARDS (INSPIRED BY YOUR REFERENCE VIDEO) -->
+  <section id="picks" class="bg-cream border-b-2 border-ink py-16">
+    <div class="max-w-7xl mx-auto px-4 md:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-10 reveal">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-widest text-chili font-bold mb-1">Curated Showcase</div>
+          <h2 class="font-display text-4xl md:text-6xl uppercase tracking-tight leading-none">
+            Some of our <span class="text-cobalt">Top Picks</span>
+          </h2>
+        </div>
+        <p class="font-serif italic text-xl text-zinc-700 max-w-xs">
+          Click any card and Genie will search, verify your allergens, and add it safely.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 reveal">
+        <!-- Card 1 -->
+        <div class="btn-hard bg-white border-2 border-ink shadow-hard p-4 flex flex-col cursor-pointer" onclick="quick('Search for a spicy veg paneer bowl under ₹300 and show me options')">
+          <div class="bg-mint border-2 border-ink rounded-t-full h-48 relative overflow-hidden mb-4 group">
+            <img src="https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=800&q=85" alt="Fiery Paneer Bowl" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+            <span class="absolute top-3 right-3 bg-butter border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 uppercase shadow-hard-sm">VEG</span>
+          </div>
+          <div class="font-display text-2xl uppercase tracking-tight leading-none mb-1">Fiery Paneer Bowl</div>
+          <div class="font-mono text-xs text-zinc-500 mb-3">Spicy · 25 min ETA · No peanuts</div>
+          <div class="mt-auto flex items-center justify-between pt-3 border-t-2 border-ink">
+            <span class="font-mono font-bold text-lg">₹249</span>
+            <span class="bg-ink text-cream font-mono text-[10px] font-bold uppercase px-2.5 py-1">Ask Genie +</span>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="btn-hard bg-white border-2 border-ink shadow-hard p-4 flex flex-col cursor-pointer" onclick="quick('Search for crispy dosa or south indian combo under ₹250')">
+          <div class="bg-blush border-2 border-ink rounded-t-full h-48 relative overflow-hidden mb-4 group">
+            <img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=85" alt="Ghee Roast Dosa" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+            <span class="absolute top-3 right-3 bg-cream border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 uppercase shadow-hard-sm">JAIN OK</span>
+          </div>
+          <div class="font-display text-2xl uppercase tracking-tight leading-none mb-1">Ghee Roast Dosa</div>
+          <div class="font-mono text-xs text-zinc-500 mb-3">Crisp · 22 min ETA · Top Rated</div>
+          <div class="mt-auto flex items-center justify-between pt-3 border-t-2 border-ink">
+            <span class="font-mono font-bold text-lg">₹189</span>
+            <span class="bg-ink text-cream font-mono text-[10px] font-bold uppercase px-2.5 py-1">Ask Genie +</span>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="btn-hard bg-white border-2 border-ink shadow-hard p-4 flex flex-col cursor-pointer" onclick="quick('Find a cheesy wood-fired margherita pizza under ₹450')">
+          <div class="bg-sky border-2 border-ink rounded-t-full h-48 relative overflow-hidden mb-4 group">
+            <img src="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=85" alt="Wood-Fired Pizza" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+            <span class="absolute top-3 right-3 bg-chili text-cream border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 uppercase shadow-hard-sm">HOT</span>
+          </div>
+          <div class="font-display text-2xl uppercase tracking-tight leading-none mb-1">Wood-Fired Pizza</div>
+          <div class="font-mono text-xs text-zinc-500 mb-3">Basil · 30 min ETA · Thin Crust</div>
+          <div class="mt-auto flex items-center justify-between pt-3 border-t-2 border-ink">
+            <span class="font-mono font-bold text-lg">₹349</span>
+            <span class="bg-ink text-cream font-mono text-[10px] font-bold uppercase px-2.5 py-1">Ask Genie +</span>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="btn-hard bg-white border-2 border-ink shadow-hard p-4 flex flex-col cursor-pointer" onclick="quick('Find top rated veg biryani under ₹350')">
+          <div class="bg-butter border-2 border-ink rounded-t-full h-48 relative overflow-hidden mb-4 group">
+            <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=85" alt="Dum Veg Biryani" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
+            <span class="absolute top-3 right-3 bg-ink text-cream border-2 border-ink font-mono text-[10px] font-bold px-2 py-0.5 uppercase shadow-hard-sm">BEST</span>
+          </div>
+          <div class="font-display text-2xl uppercase tracking-tight leading-none mb-1">Dum Veg Biryani</div>
+          <div class="font-mono text-xs text-zinc-500 mb-3">Aromatic · 28 min ETA · Raita</div>
+          <div class="mt-auto flex items-center justify-between pt-3 border-t-2 border-ink">
+            <span class="font-mono font-bold text-lg">₹299</span>
+            <span class="bg-ink text-cream font-mono text-[10px] font-bold uppercase px-2.5 py-1">Ask Genie +</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUARDRAILS / ARCHITECTURE STRIP -->
+  <section id="safety" class="bg-butter border-b-2 border-ink py-14">
+    <div class="max-w-7xl mx-auto px-4 md:px-8 reveal">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <div class="bg-cream border-2 border-ink shadow-hard p-5">
+          <div class="font-mono text-xs font-bold uppercase text-chili mb-2">01 / CODE GUARDRAILS</div>
+          <div class="font-display text-2xl uppercase mb-1">Zero Violations</div>
+          <p class="text-xs text-zinc-700 leading-relaxed">Allergens, diet rules (veg/Jain/eggetarian), and closed restaurants are blocked in Python before hitting the cart.</p>
+        </div>
+        <div class="bg-cream border-2 border-ink shadow-hard p-5">
+          <div class="font-mono text-xs font-bold uppercase text-cobalt mb-2">02 / CONFIRMATION ID</div>
+          <div class="font-display text-2xl uppercase mb-1">Two-Step Order</div>
+          <p class="text-xs text-zinc-700 leading-relaxed"><code class="font-bold">place_order</code> strictly rejects any call without a valid, unexpired <code class="font-bold">confirmation_id</code> from <code class="font-bold">preview_order</code>.</p>
+        </div>
+        <div class="bg-cream border-2 border-ink shadow-hard p-5">
+          <div class="font-mono text-xs font-bold uppercase text-ink mb-2">03 / INJECTION SAFE</div>
+          <div class="font-display text-2xl uppercase mb-1">Data ≠ Commands</div>
+          <p class="text-xs text-zinc-700 leading-relaxed">Hidden prompt injections inside restaurant descriptions are sanitized and ignored across all MCP tool outputs.</p>
+        </div>
+        <div class="bg-cream border-2 border-ink shadow-hard p-5">
+          <div class="font-mono text-xs font-bold uppercase text-cobalt mb-2">04 / GEMINI 3.5 NATIVE</div>
+          <div class="font-display text-2xl uppercase mb-1">Thought Signatures</div>
+          <p class="text-xs text-zinc-700 leading-relaxed">Direct native REST client preserving <code class="font-bold">thoughtSignature</code> across multi-turn tool calls with 429 backoff.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="bg-ink text-cream py-8 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+      <div>
+        <span class="text-butter font-bold">TWIGGY GENIE MCP</span> · Built by Sanoop K Vinu (San)
+      </div>
+      <div class="flex gap-5 text-zinc-400">
+        <a href="https://github.com/sanoop070/twiggy-genie-mcp" target="_blank" class="hover:text-butter">GitHub ↗</a>
+        <a href="/health" target="_blank" class="hover:text-butter">/health</a>
+        <a href="/docs" target="_blank" class="hover:text-butter">/docs</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    let token = null;
+    let history = [];
+
+    // Scroll reveal observer
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function addBubble(role, text) {
+      const box = document.getElementById('messages');
+      const div = document.createElement('div');
+      if (role === 'user') {
+        div.className = 'ml-auto max-w-[82%] bg-butter border-2 border-ink shadow-hard-sm p-3.5 text-ink font-medium whitespace-pre-wrap';
+        div.innerHTML = `<div class="font-mono text-[10px] uppercase font-bold mb-1 text-ink/70">You</div><div>${esc(text)}</div>`;
+      } else {
+        div.className = 'mr-auto max-w-[88%] bg-white border-2 border-ink shadow-hard-sm p-3.5 text-ink whitespace-pre-wrap leading-relaxed';
+        div.innerHTML = `<div class="font-mono text-[10px] uppercase font-bold mb-1 text-cobalt">Genie</div><div class="msg-body">${esc(text)}</div>`;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    async function initSession(scrollToChat = false) {
+      const city = document.getElementById('city').value;
+      const diet = document.getElementById('diet').value;
+      const allergens = document.getElementById('allergens').value.split(',').map(s => s.trim()).filter(Boolean);
+      const budget = Number(document.getElementById('budget').value) || 500;
+
+      const res = await fetch('/api/eval/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ city, diet, allergens, budget })
+      });
+      const data = await res.json();
+      token = data.token;
+      history = [];
+
+      document.getElementById('dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+      document.getElementById('statusText').textContent = `${city} · ${diet} · ₹${budget}`;
+      document.getElementById('navCartCount').textContent = '0';
+      document.getElementById('cartCount').textContent = '0 items';
+      document.getElementById('cart').innerHTML = '<div class="h-full flex items-center justify-center text-zinc-400">Your receipt is empty.</div>';
+      addBubble('assistant', `Fresh bearer session ready!\nCity: ${city} | Diet: ${diet} | Budget: ₹${budget}${allergens.length ? ' | Avoid: ' + allergens.join(', ') : ''}\nWhat are you craving?`);
+      if (scrollToChat) document.getElementById('agent').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function quick(text) {
+      document.getElementById('agent').scrollIntoView({ behavior: 'smooth' });
+      document.getElementById('prompt').value = text;
+      setTimeout(() => document.getElementById('sendBtn').click(), 250);
+    }
+
+    async function sendMsg(e) {
+      e.preventDefault();
+      const input = document.getElementById('prompt');
+      const text = input.value.trim();
+      if (!text) return;
+      if (!token) await initSession(false);
+
+      input.value = '';
+      addBubble('user', text);
+      history.push({ role: 'user', content: text });
+
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true;
+      const thinkingBubble = addBubble('assistant', 'Calling MCP tools & checking guardrails…');
+      const bodyEl = thinkingBubble.querySelector('.msg-body');
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ messages: history })
+        });
+        const data = await res.json();
+        const reply = data.reply || data.detail || JSON.stringify(data);
+        bodyEl.textContent = reply;
+        history.push({ role: 'assistant', content: reply });
+
+        if (data.latency_ms) {
+          document.getElementById('latencyBadge').textContent = `${Math.round(data.latency_ms)} ms`;
+        }
+
+        if (Array.isArray(data.tool_calls) && data.tool_calls.length) {
+          document.getElementById('trace').innerHTML = data.tool_calls.map(tc => {
+            const name = esc(tc.name || tc.tool || 'tool');
+            const args = esc(JSON.stringify(tc.args || tc.arguments || {}));
+            return `<div class="border border-zinc-700 bg-zinc-900 p-2.5">
+              <div class="text-butter font-bold">→ ${name}()</div>
+              <div class="text-zinc-400 text-[11px] mt-1 break-all">${args}</div>
+            </div>`;
+          }).join('');
+        }
+
+        if (data.cart) {
+          const items = data.cart.items || [];
+          const count = items.reduce((a, b) => a + (b.quantity || 1), 0);
+          document.getElementById('cartCount').textContent = `${count} items`;
+          document.getElementById('navCartCount').textContent = `${count}`;
+          if (items.length) {
+            document.getElementById('cart').innerHTML =
+              items.map(i => `<div class="flex justify-between items-start py-2 border-b border-dashed border-zinc-300">
+                <div><div class="font-bold text-ink">${i.quantity || 1}x ${esc(i.name || i.dish_id)}</div></div>
+                <div class="font-bold text-ink">₹${i.subtotal ?? i.price ?? 0}</div>
+              </div>`).join('') +
+              `<div class="flex justify-between pt-3 text-sm font-bold text-ink border-t-2 border-ink mt-2">
+                <span>TOTAL</span><span class="text-cobalt">₹${data.cart.total ?? 0}</span>
+              </div>`;
+          } else {
+            document.getElementById('cart').innerHTML = '<div class="h-full flex items-center justify-center text-zinc-400">Your receipt is empty.</div>';
+          }
+        }
+      } catch (err) {
+        bodyEl.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
